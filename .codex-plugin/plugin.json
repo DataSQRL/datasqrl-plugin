@@ -1,6 +1,6 @@
 {
   "name": "datasqrl",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Agentic data engineering for operational data: plan, build, and verify real-time pipelines, data APIs, and data products with DataSQRL.",
   "author": {
     "name": "DataSQRL",
@@ -38,11 +38,15 @@
       "Write"
     ],
     "websiteURL": "https://datasqrl.com",
+    "privacyPolicyURL": "https://www.datasqrl.com/privacy-policy",
+    "termsOfServiceURL": "https://www.datasqrl.com/terms-of-service",
     "defaultPrompt": [
       "Ingest order events from Kafka, enrich them with customer data, and serve each customer's orders through a GraphQL API.",
       "Plan a DataSQRL pipeline from my requirements document.",
       "Is my DataSQRL run still going?"
-    ]
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   },
   "mcpServers": "./mcp.json"
 }
