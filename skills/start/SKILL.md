@@ -180,7 +180,7 @@ For the run choices, take the source that applies:
 
 1. **The user named them** in this conversation: use those.
 2. **An earlier run in this project:** when `.datasqrl_agent_results.json` exists, ask in one line whether to reuse the `harness`, `provider` and `model` of its last run.
-3. **Otherwise, ask once.** Run `bash "$CODEAGENT" --show-options` and tell the user the default: the `anthropic` provider, with its default models for planning and implementation. Name the providers it marks `ready`, say that any provider in the list works once its variables are set, and ask which they want.
+3. **Otherwise, ask once.** Run `bash "$CODEAGENT" --show-options` and tell the user the default: the `anthropic` provider, with its default models for planning and implementation. Name the providers it marks `ready`, say that any provider in the list works once its variables are set, and ask which they want. Also tell the user the two time limits from its `Time limits` line, and that a run command can raise either one, as [`reference/agent-setup.md`](reference/agent-setup.md#time-limits) describes.
 
 The user makes each choice: the provider, the model and, for Amazon Bedrock, the AWS profile. Present the options neutrally, without promoting any provider, model or agent.
 

@@ -58,5 +58,21 @@ Do this when the background `--wait` ends with the line `No run in progress. Las
 Read the newest run, the first entry of `runs` in `.datasqrl_agent_results.json`, and report success, mode, refinements, `issue_score`, `code_check_status`, `llm_judge_status` and the counts for each severity in `issue_count`. If the file is absent, say so.
 `success` means the final iteration passed its tests. The judges' issues, each one listed in `issues`, are review notes only.
 `code_check_status` says whether the code-based checks ran, and `llm_judge_status` says whether the LLM judges ran. The values are `complete` (none failed), `partial` (some failed), `failed` (all failed) and `null` (none ran). A check that finds issues has not failed. `issue_score` holds the score of the issues found, also when the LLM judges failed. Tell the user when either value is `partial` or `failed`. A run from an older image has neither field.
+
+Then check whether a time limit stopped part of the run:
+
+```bash
+grep -F "Raise the limit with --" .datasqrl/datasqrl-agent-progress.txt
+```
+
+Each line it prints names one of the two limits that [`agent-setup.md`](../start/reference/agent-setup.md#time-limits) describes:
+
+- `Test or compile run killed after …s` means one test or compile run passed `--test-timeout` (default 1800 s). Only that run stopped, and the agent continued.
+- `no output for …s; process killed` means the agent printed nothing for `--agent-idle-timeout` (default 1200 s).
+
+For each line, tell the user which limit stopped the run. Give the Step 1 command for the next run, with the flag of that limit added, for example `--test-timeout 3600`.
+Also tell the user that a larger limit helps only a slow run. A test that hangs needs a fix in the project, and a larger limit only makes the next run wait longer.
+The user will decide if they are going to start a new run with larger limits.
+
 That report is the complete deliverable, for every outcome. Stop after the report.
 The containerized agent has already run its own compile → test → judge → refine loop, so the result it returns is final and every change it made is already applied.
