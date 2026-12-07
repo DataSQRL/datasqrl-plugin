@@ -1,6 +1,6 @@
 {
   "name": "datasqrl",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Agentic data engineering for operational data: plan, build, and verify real-time pipelines, data APIs, and data products with DataSQRL.",
   "author": {
     "name": "DataSQRL",
@@ -24,6 +24,7 @@
     "mcp",
     "data-products"
   ],
+  "logo": "assets/icon.png",
   "skills": "./skills/",
   "mcpServers": {
     "datasqrl": {
