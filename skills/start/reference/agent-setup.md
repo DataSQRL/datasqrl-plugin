@@ -57,6 +57,21 @@ This prints what the selected image offers: its harnesses and the default one, t
 ## Passing the run choices
 
 Every run command and every `--check-config` takes the same run choices: the `--provider`, `--model` and `--harness` flags the user settled. A provider that needs a setting on each command says so in its own section below, such as the AWS profile for [Amazon Bedrock](#amazon-bedrock). With nothing settled, add nothing: the run uses the defaults.
+A [time limit](#time-limits) that the user settled goes on the implementation and patch run commands only.
+
+## Time limits
+
+A run has two time limits. Each one has a flag that the user can set for one run:
+
+| Flag | Default | What it limits |
+|---|---|---|
+| `--test-timeout <seconds>` | 1800 | One test or compile run: a `run-tests.sh` run, a `cmd.sh test` or a `cmd.sh compile`. At the limit, only that run stops, and the agent continues. |
+| `--agent-idle-timeout <seconds>` | 1200 | The time the agent may print nothing while no test or compile runs. At the limit, the agent pass stops. |
+
+- **When to raise `--test-timeout`:** the project has a test suite that takes longer than 30 minutes, for example a large data set or many sub-projects.
+- **When to raise `--agent-idle-timeout`:** a slow model or provider stays silent for more than 20 minutes on one step.
+- **A larger limit helps only a slow run.** A test that hangs needs a fix in the project, and a larger limit only makes the run wait longer.
+- **How a stopped run shows:** the progress trail gets a line that ends with `Raise the limit with --test-timeout.` or `Raise the limit with --agent-idle-timeout.`
 
 ## What one provider needs
 
