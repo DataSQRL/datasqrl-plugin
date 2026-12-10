@@ -46,13 +46,13 @@ Your agent never writes SQRL itself — the container has the compiler, the Data
 
 ### DataSQRL Cloud tools (MCP)
 
-The plugin connects your agent to the DataSQRL Cloud MCP server, which serves every operation of the DataSQRL Cloud API as a tool. New operations show up without a plugin update. Sign in once (`deploy` or `cloud` asks you to), and the tools keep working as the token refreshes.
+The plugin connects your agent to the DataSQRL Cloud MCP server, which serves every operation of the DataSQRL Cloud API as a tool. New operations show up without a plugin update. Sign in once (`deploy` or `cloud` asks you to), and the tools keep working as the token refreshes. In Claude Code you can also sign in from the agent itself: with no stored token, run `/mcp`, choose the DataSQRL server and **Authenticate**. Claude Code then opens the DataSQRL sign-in page and listens on `localhost:29292` for the reply.
 
-The server marks tools that delete or replace something as destructive, but creating a project or a secret changes things too. The skills tell your agent to ask you before any tool that changes something. Whether the agent itself prompts depends on its permission settings: Claude Code in auto mode, for one, runs a tool without a prompt. In Claude Code, `runDeploymentAction` is one tool for promote, stop, resize and terminate, so "always allow" on one promote also allows terminate. Set `DATASQRL_BASE_URL` to point the plugin at another DataSQRL Cloud host.
+The server marks tools that delete or replace something as destructive, but creating a project or a secret changes things too. The skills tell your agent to ask you before any tool that changes something. Whether the agent itself prompts depends on its permission settings: Claude Code in auto mode, for one, runs a tool without a prompt. In Claude Code, `runDeploymentAction` is one tool for promote, stop, resize and terminate, so "always allow" on one promote also allows terminate. Set `DATASQRL_BASE_URL` to point the plugin at another DataSQRL Cloud host. The browser sign-in from `/mcp` works only on `https://cloud.datasqrl.com`, whose sign-in client the plugin carries, so on another host sign in through `deploy` or `cloud` first.
 
 | Agent | How it connects |
 |-------|-----------------|
-| Claude Code | Direct HTTP; a header helper adds a fresh token on each connection |
+| Claude Code | Direct HTTP; a header helper adds a fresh token on each connection, or, with no stored token, Claude Code's own browser sign-in (`/mcp` → **Authenticate**) |
 | Codex | A local bridge (`datasqrl-cloud.sh mcp-bridge`) adds a fresh token to each request |
 | Cursor | The same bridge. Not yet tested on Cursor; report problems as issues. |
 | GitHub Copilot | Not connected; use the Web UI for what `deploy` and `promote` do not cover |
