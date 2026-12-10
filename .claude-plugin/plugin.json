@@ -34,7 +34,7 @@
       "url": "${DATASQRL_BASE_URL:-https://cloud.datasqrl.com}/api/mcp",
       "headersHelper": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/datasqrl-cloud.sh\" mcp-headers",
       "oauth": {
-        "clientId": "REPLACE_WITH_PROD_CLIENT_ID",
+        "clientId": "XNxMpVwxq9TASp9NRhRUsFaOAsvujgZq",
         "callbackPort": 29292
       }
     }
