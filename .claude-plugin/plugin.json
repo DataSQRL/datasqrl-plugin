@@ -32,7 +32,11 @@
     "datasqrl": {
       "type": "http",
       "url": "${DATASQRL_BASE_URL:-https://cloud.datasqrl.com}/api/mcp",
-      "headersHelper": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/datasqrl-cloud.sh\" mcp-headers"
+      "headersHelper": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/datasqrl-cloud.sh\" mcp-headers",
+      "oauth": {
+        "clientId": "XNxMpVwxq9TASp9NRhRUsFaOAsvujgZq",
+        "callbackPort": 29292
+      }
     }
   }
 }
