@@ -77,6 +77,5 @@ run any of them without a prompt, depending on its permission settings.
 
 - **HTTP 403:** the signed-in user has no access to that organization or project. Say which one.
 
-- **429, too many requests:** DataSQRL Cloud allows 120 tool calls a minute per client IP. Over
-  that, a tool returns an error with `status: 429` and `retryAfter` seconds; an `HTTP 429` error
-  gives the seconds in its message. Wait that long, then retry once.
+- **HTTP 429:** too many requests. Wait the number of seconds the error gives (`retryAfter`, or in
+  its message), then retry once.
