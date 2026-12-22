@@ -221,25 +221,29 @@ decode_jwt_payload() {
 # survives and callers can branch on the status without re-parsing.
 HTTP_STATUS=""
 HTTP_BODY=""
+# With query_name, the body goes out as that query parameter instead. Secrets reach curl on stdin
+# or through a file descriptor: other local users can read curl's argument list with ps.
 request() {
-    local method="$1" url="$2" body="${3:-}" max_time="${4:-}"
+    local method="$1" url="$2" body="${3:-}" max_time="${4:-}" query_name="${5:-}"
     local -a curl_args=(-sS -X "$method" -w '\n%{http_code}' -H 'Accept: application/json')
     [ -n "$max_time" ] && curl_args+=(--max-time "$max_time")
-    [ -n "$body" ] && curl_args+=(-H 'Content-Type: application/json' --data-binary @-)
+    if [ -n "$query_name" ]; then
+        curl_args+=(-G --data-urlencode "$query_name@-")
+    elif [ -n "$body" ]; then
+        curl_args+=(-H 'Content-Type: application/json' --data-binary @-)
+    fi
 
     local response
-    response=$(printf '%s' "$body" | curl "${curl_args[@]}" -K <(curl_secrets "$url")) \
+    response=$(printf '%s' "$body" | curl "${curl_args[@]}" -H @<(authorization_header) "$url") \
         || die "request to $url failed"
     HTTP_STATUS="${response##*$'\n'}"
     HTTP_BODY="${response%$'\n'*}"
 }
 
-# curl config for the URL (a device code rides in a query string) and the token, read through a
-# file descriptor: other local users can read curl's argument list with ps.
-curl_secrets() {
-    printf 'url = "%s"\n' "$1"
+# The header line with the token, or nothing before sign-in.
+authorization_header() {
     if [ -n "$ACCESS_TOKEN" ]; then
-        printf 'header = "Authorization: Bearer %s"\n' "$ACCESS_TOKEN"
+        printf 'Authorization: Bearer %s\n' "$ACCESS_TOKEN"
     fi
 }
 
@@ -277,20 +281,19 @@ do_login() {
 
     [ -n "$device_code" ] && [ "$device_code" != "null" ] || die "no device_code in the response"
 
-    cat <<EOF
-Sign in to DataSQRL Cloud ($BASE_URL)
-
-  1. Open: $verify_url
-  2. Confirm this code is shown: $user_code
-  3. Approve the request.
-
-Waiting for approval (expires in $(( expires_in / 60 )) minutes)...
-EOF
+    printf '%s\n' \
+        "Sign in to DataSQRL Cloud ($BASE_URL)" \
+        "" \
+        "  1. Open: $verify_url" \
+        "  2. Confirm this code is shown: $user_code" \
+        "  3. Approve the request." \
+        "" \
+        "Waiting for approval (expires in $(( expires_in / 60 )) minutes)..."
 
     local deadline=$(( $(date +%s) + expires_in ))
     while [ "$(date +%s)" -lt "$deadline" ]; do
         sleep "$interval"
-        request GET "$BASE_URL/auth/device/token?device_code=$device_code"
+        request GET "$BASE_URL/auth/device/token" "$device_code" "" device_code
 
         if [ "${HTTP_STATUS:0:1}" = "2" ]; then
             write_cached \
@@ -783,12 +786,11 @@ cmd_wait() {
         esac
 
         if [ "$(date +%s)" -ge "$deadline" ]; then
-            cat <<EOF
-Still $status after $(( WAIT_MAX_SECONDS / 60 )) minutes. The deployment is not failed, only slow.
-Check it with:
-  $0 status $id
-  $0 details $id
-EOF
+            printf '%s\n' \
+                "Still $status after $(( WAIT_MAX_SECONDS / 60 )) minutes. The deployment is not failed, only slow." \
+                "Check it with:" \
+                "  $0 status $id" \
+                "  $0 details $id"
             return 2
         fi
         sleep "$WAIT_INTERVAL"
@@ -888,7 +890,7 @@ mcp_post() {
     [ -n "$MCP_PROTOCOL_VERSION" ] && curl_args+=(-H "MCP-Protocol-Version: $MCP_PROTOCOL_VERSION")
 
     local response
-    response=$(printf '%s' "$1" | curl "${curl_args[@]}" -K <(curl_secrets "$BASE_URL/api/mcp") 2>/dev/null) \
+    response=$(printf '%s' "$1" | curl "${curl_args[@]}" -H @<(authorization_header) "$BASE_URL/api/mcp" 2>/dev/null) \
         || response=$'\n000'
     HTTP_STATUS="${response##*$'\n'}"
     HTTP_BODY="${response%$'\n'*}"

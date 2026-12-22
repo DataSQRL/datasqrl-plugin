@@ -65,7 +65,7 @@ Everything else in your shell stays outside the container.
 | Sigstore (`sigstore.dev`) | The signature check after each pull | Requests for Sigstore's public trust data; nothing about you or your project |
 | Your MCP server | Only when `MCP_SERVER_URL` is set | What the agent sends to its tools |
 | `s3://datasqrl-debug-logs` | Only with `DATASQRL_TELEMETRY=1` | The run log (see below) |
-| `cloud.datasqrl.com`, or `DATASQRL_BASE_URL` | `deploy`, `promote`, and the MCP tools once you are signed in | Sign-in; the commit, project and deployment ids of a deploy or promote; at session start, a request for the tool list; the inputs of each tool call |
+| `cloud.datasqrl.com`, or `DATASQRL_BASE_URL` (the MCP tools in Claude Code always use `cloud.datasqrl.com`) | `deploy`, `promote`, and the MCP tools once you are signed in | Sign-in; the commit, project and deployment ids of a deploy or promote; at session start, a request for the tool list; the inputs of each tool call |
 | `api.github.com` or `gh` | Only `resolve-issue` | A request to read the issue you named |
 
 ## Telemetry

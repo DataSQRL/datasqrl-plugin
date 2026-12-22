@@ -1,4 +1,4 @@
-"""A local stand-in for DataSQRL Cloud's token refresh and MCP endpoints."""
+"""A local stand-in for DataSQRL Cloud's sign-in, token refresh and MCP endpoints."""
 
 from __future__ import annotations
 
@@ -6,6 +6,10 @@ import json
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+
+DEVICE_CODE = "device+code/with=reserved&characters"
 
 
 class FakeCloud:
@@ -80,8 +84,20 @@ class FakeCloud:
                 if self.path == "/auth/device/token/refresh":
                     status, payload = cloud.refresh(json.loads(body)["refresh_token"])
                     self._send(status, json.dumps(payload))
+                elif self.path == "/auth/device/code":
+                    self._send(200, json.dumps({
+                        "device_code": DEVICE_CODE, "user_code": "ABCD-EFGH", "interval": 0, "expires_in": 60,
+                        "verification_uri_complete": f"{cloud.base_url}/activate?user_code=ABCD-EFGH"}))
                 elif self.path == "/api/mcp":
                     self._send(*cloud.mcp(headers, body))
+                else:
+                    self._send(404, "{}")
+
+            def do_GET(self):  # noqa: N802
+                url = urlsplit(self.path)
+                if url.path == "/auth/device/token" and parse_qs(url.query) == {"device_code": [DEVICE_CODE]}:
+                    self._send(200, json.dumps({"access_token": cloud.valid_access,
+                                                "refresh_token": cloud.valid_refresh, "expires_in": 3600}))
                 else:
                     self._send(404, "{}")
 

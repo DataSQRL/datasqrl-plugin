@@ -235,18 +235,16 @@ read_stored_ghcr_login() {
 # ghcr.io for a pull token for the public cosign repository: every valid login gets one, so a
 # refusal means that the login itself is expired or revoked, not that pro access is missing.
 # Without curl, or with any other answer, it returns 1 and the pull shows the problem. The secret
-# goes to curl on stdin as a config line, so `ps` cannot show it.
+# goes to curl on stdin as a header, so `ps` cannot show it.
 ghcr_refuses_stored_login() {
-    local _cosign_repository _escaped_login _http_code
+    local _cosign_repository _encoded_login _http_code
     command -v curl >/dev/null 2>&1 || return 1
     _cosign_repository="${COSIGN_IMAGE%%@*}"
     _cosign_repository="${_cosign_repository%:*}"
     _cosign_repository="${_cosign_repository#ghcr.io/}"
-    _escaped_login="$GHCR_LOGIN_USER:$GHCR_LOGIN_SECRET"
-    _escaped_login="${_escaped_login//\\/\\\\}"
-    _escaped_login="${_escaped_login//\"/\\\"}"
-    _http_code="$(printf 'user = "%s"\n' "$_escaped_login" \
-        | curl -s -o /dev/null -w '%{http_code}' -K - \
+    _encoded_login="$(printf '%s' "$GHCR_LOGIN_USER:$GHCR_LOGIN_SECRET" | base64 | tr -d '\n')"
+    _http_code="$(printf 'Authorization: Basic %s\n' "$_encoded_login" \
+        | curl -s -o /dev/null -w '%{http_code}' -H @- \
             "https://ghcr.io/token?scope=repository:${_cosign_repository}:pull&service=ghcr.io" 2>/dev/null)"
     [ "$_http_code" = "401" ] || [ "$_http_code" = "403" ]
 }

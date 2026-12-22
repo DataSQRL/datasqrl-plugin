@@ -110,13 +110,14 @@ esac
 # Answers GET https://api.github.com/user the way GitHub does: the body, then the HTTP status on
 # its own line (the launcher asks for it with -w). The token arrives as a header on stdin.
 # Answers GET https://ghcr.io/token the way ghcr.io does: the HTTP status alone, 200 for the login
-# in FAKE_GHCR_ACCEPTED_LOGIN and 403 for any other. The login arrives as a curl config on stdin.
+# in FAKE_GHCR_ACCEPTED_LOGIN and 403 for any other. The login arrives as a Basic header on stdin.
 CURL_SHIM = r"""#!/bin/sh
 D="$FAKE_DOCKER_DIR"
 printf '%s\n' "$*" >> "$D/curl_calls"
 case "$*" in
   *https://ghcr.io/token*)
-    if [ "$(cat)" = "user = \"$FAKE_GHCR_ACCEPTED_LOGIN\"" ]; then printf '200'; else printf '403'; fi
+    accepted="$(printf '%s' "$FAKE_GHCR_ACCEPTED_LOGIN" | base64 | tr -d '\n')"
+    if [ "$(cat)" = "Authorization: Basic $accepted" ]; then printf '200'; else printf '403'; fi
     exit 0 ;;
 esac
 hdr="$(cat)"

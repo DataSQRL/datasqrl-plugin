@@ -1,7 +1,7 @@
 {
   "name": "datasqrl",
   "displayName": "DataSQRL",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Agentic data engineering for operational data: plan, build, and verify real-time pipelines, data APIs, and data products with DataSQRL.",
   "author": {
     "name": "DataSQRL",
@@ -10,7 +10,7 @@
   },
   "homepage": "https://datasqrl.com",
   "privacyPolicyUrl": "https://www.datasqrl.com/privacy-policy",
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "repository": "https://github.com/DataSQRL/datasqrl-plugin",
   "license": "Apache-2.0",
   "keywords": [
@@ -31,7 +31,7 @@
   "mcpServers": {
     "datasqrl": {
       "type": "http",
-      "url": "${DATASQRL_BASE_URL:-https://cloud.datasqrl.com}/api/mcp",
+      "url": "https://cloud.datasqrl.com/api/mcp",
       "headersHelper": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/datasqrl-cloud.sh\" mcp-headers",
       "oauth": {
         "clientId": "XNxMpVwxq9TASp9NRhRUsFaOAsvujgZq",
