@@ -48,11 +48,10 @@ echo
 if command -v datasqrl-agent.sh >/dev/null 2>&1; then
     echo "datasqrl-agent.sh found on PATH: $(command -v datasqrl-agent.sh)"
 else
-    cat <<EOF
-NOTE: datasqrl-agent.sh is not on your PATH, and the skills invoke it by that name.
-Install it with:
-
-  curl -fsSL https://github.com/DataSQRL/datasqrl-plugin/releases/latest/download/datasqrl-agent.sh \\
-    -o /usr/local/bin/datasqrl-agent.sh && chmod +x /usr/local/bin/datasqrl-agent.sh
-EOF
+    printf '%s\n' \
+        "NOTE: datasqrl-agent.sh is not on your PATH, and the skills invoke it by that name." \
+        "To install it:" \
+        "  1. Download datasqrl-agent.sh from https://github.com/DataSQRL/datasqrl-plugin/releases/latest" \
+        "  2. Save it in a directory on your PATH, such as /usr/local/bin." \
+        "  3. Make it executable: chmod +x /usr/local/bin/datasqrl-agent.sh"
 fi
