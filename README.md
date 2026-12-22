@@ -48,7 +48,7 @@ Your agent never writes SQRL itself — the container has the compiler, the Data
 
 The plugin connects your agent to the DataSQRL Cloud MCP server, which serves every operation of the DataSQRL Cloud API as a tool. New operations show up without a plugin update. Sign in once (`deploy` or `cloud` asks you to), and the tools keep working as the token refreshes. In Claude Code you can also sign in from the agent itself: with no stored token, run `/mcp`, choose the DataSQRL server and **Authenticate**. Claude Code then opens the DataSQRL sign-in page and listens on `localhost:29292` for the reply.
 
-The server marks tools that delete or replace something as destructive, but creating a project or a secret changes things too. The skills tell your agent to ask you before any tool that changes something. Whether the agent itself prompts depends on its permission settings: Claude Code in auto mode, for one, runs a tool without a prompt. In Claude Code, `runDeploymentAction` is one tool for promote, stop, resize and terminate, so "always allow" on one promote also allows terminate. Set `DATASQRL_BASE_URL` to point the plugin at another DataSQRL Cloud host. The browser sign-in from `/mcp` works only on `https://cloud.datasqrl.com`, whose sign-in client the plugin carries, so on another host sign in through `deploy` or `cloud` first.
+The server marks tools that delete or replace something as destructive, but creating a project or a secret changes things too. The skills tell your agent to ask you before any tool that changes something. Whether the agent itself prompts depends on its permission settings: Claude Code in auto mode, for one, runs a tool without a prompt. In Claude Code, `runDeploymentAction` is one tool for promote, stop, resize and terminate, so "always allow" on one promote also allows terminate. Set `DATASQRL_BASE_URL` to point `deploy`, `promote` and the Codex and Cursor bridge at another DataSQRL Cloud host. In Claude Code, the MCP tools always connect to `https://cloud.datasqrl.com`.
 
 | Agent | How it connects |
 |-------|-----------------|
@@ -159,12 +159,7 @@ git clone https://github.com/DataSQRL/datasqrl-plugin
 ./datasqrl-plugin/install-skills.sh /path/to/your/repo
 ```
 
-That copies the skills into `.github/skills/` and `.agents/skills/`. The skills invoke `datasqrl-agent.sh` by name, so it must be on your `PATH`. Every release attaches the launcher, and this installs the latest one:
-
-```bash
-curl -fsSL https://github.com/DataSQRL/datasqrl-plugin/releases/latest/download/datasqrl-agent.sh \
-  -o /usr/local/bin/datasqrl-agent.sh && chmod +x /usr/local/bin/datasqrl-agent.sh
-```
+That copies the skills into `.github/skills/` and `.agents/skills/`. The skills invoke `datasqrl-agent.sh` by name, so it must be on your `PATH`. Download it from the [latest release](https://github.com/DataSQRL/datasqrl-plugin/releases/latest), save it in a directory on your `PATH`, such as `/usr/local/bin`, and make it executable with `chmod +x`.
 
 ## Updating
 

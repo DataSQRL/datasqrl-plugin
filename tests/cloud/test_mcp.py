@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.cloud.fake_cloud import FakeCloud
+from tests.cloud.fake_cloud import DEVICE_CODE, FakeCloud
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "datasqrl-cloud.sh"
 
@@ -63,6 +63,20 @@ def shim_curl_and_jq(tmp_path: Path) -> Path:
         shim.write_text(f'#!/bin/bash\nprintf "%s\\n" "{tool} $*" >>"{log}"\nexec {shutil.which(tool)} "$@"\n')
         shim.chmod(0o755)
     return log
+
+
+class TestLogin:
+    def test_signs_in_and_keeps_secrets_out_of_command_lines(self, cloud, config, tmp_path):
+        log = shim_curl_and_jq(tmp_path)
+        r = run(config, cloud, "login", PATH=f"{log.parent}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin")
+        assert "Signed in." in r.stdout, r.stderr
+        assert "  2. Confirm this code is shown: ABCD-EFGH\n  3. Approve the request.\n\nWaiting" in r.stdout
+        credentials = json.loads((config / "datasqrl" / "credentials.json").read_text())
+        assert credentials[cloud.host]["access_token"] == "access-0"
+        logged = log.read_text()
+        assert f"{cloud.base_url}/auth/device/token" in logged
+        for secret in (DEVICE_CODE, "access-0", "refresh-0"):
+            assert secret not in logged
 
 
 class TestMcpHeaders:

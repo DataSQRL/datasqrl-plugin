@@ -248,5 +248,5 @@ class TestStoredGhcrLogin:
         secret_with_quote = 'ghp_with"quote'
         store_ghcr_login(fake, "inline", secret=secret_with_quote)
         r = run_launch(proj, env, DATASQRL_AGENT_EDITION="pro",
-                       FAKE_GHCR_ACCEPTED_LOGIN=f'{STORED_LOGIN_USER}:ghp_with\\"quote')
+                       FAKE_GHCR_ACCEPTED_LOGIN=f"{STORED_LOGIN_USER}:{secret_with_quote}")
         assert r.returncode == 0, r.stderr
