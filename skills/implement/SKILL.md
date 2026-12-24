@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Use when the user has reviewed a DataSQRL plan and explicitly approved implementing it - for example by saying it looks good, to go ahead, or to implement it. Runs the DataSQRL agent in implementation mode over that plan, the full autonomous implement, compile, test, verify and refine loop.
+description: Use when the user has reviewed a DataSQRL plan and explicitly approved implementing it - for example by saying it looks good, to go ahead, or to implement it. Implements the plan the user approved. The DataSQRL agent works on its own. It compiles, tests, and has separate verifiers review the result.
 argument-hint: "[optional path to a plan_*.md]"
 allowed-tools: Bash, Read, Skill
 ---

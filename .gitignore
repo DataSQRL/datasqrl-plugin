@@ -8,3 +8,4 @@ tests/claude-plugin-evals/**/results/
 # IDE files.
 *.iml
 .idea/
+.vscode/

@@ -1,7 +1,7 @@
 {
   "name": "datasqrl",
   "version": "0.4.3",
-  "description": "Agentic data engineering for operational data: plan, build, and verify real-time pipelines, data APIs, and data products with DataSQRL.",
+  "description": "Verifiable agentic data engineering: plan, build, and verify real-time pipelines, data APIs, and data products with DataSQRL.",
   "author": {
     "name": "DataSQRL",
     "email": "contact@datasqrl.com",
@@ -29,7 +29,7 @@
   "interface": {
     "displayName": "DataSQRL",
     "shortDescription": "Build and verify operational data pipelines, APIs, and data products",
-    "longDescription": "DataSQRL is an open-source harness for agentic data engineering on operational data: agents build real-time pipelines, data APIs, and data products; a compiler verifies them. Describe a data pipeline in plain English. The plugin turns it into a requirements document, runs the Dockerized DataSQRL agent to plan it, waits for your review, then implements, compiles, tests and verifies it. Small changes to an existing project go straight to a patch run, and finished projects deploy to DataSQRL Cloud.",
+    "longDescription": "DataSQRL is an open-source harness for verifiable agentic data engineering: agents build real-time pipelines, data APIs, and data products; a compiler verifies them. Describe a data pipeline in plain English. The plugin turns it into a requirements document, runs the Dockerized DataSQRL agent to plan it, waits for your review, then implements, compiles, tests and verifies it. Small changes to an existing project go straight to a patch run, and finished projects deploy to DataSQRL Cloud.",
     "developerName": "DataSQRL",
     "category": "Developer Tools",
     "capabilities": [

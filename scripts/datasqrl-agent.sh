@@ -173,7 +173,7 @@ pro_login() {
         | grep -o '"login": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')"
     if [ "$_code" = "401" ] || [ "$_code" = "403" ]; then
         echo "Error: GitHub rejected DATASQRL_PRO_TOKEN: the token is invalid or expired." >&2
-        echo "Ask DataSQRL for a new token, or unset DATASQRL_PRO_TOKEN to run the open-source edition." >&2
+        echo "Ask DataSQRL for a new token, or unset DATASQRL_PRO_TOKEN to run the free advanced agent." >&2
         exit 1
     fi
     if [ "$_code" != "200" ] || [ -z "$_user" ]; then
@@ -378,7 +378,7 @@ print_refused_ghcr_login_advice() {
     echo "login also for a public image, so an expired login stops every ghcr.io pull." >&2
     echo "Log in again with a personal access token (classic) that has the 'read:packages' scope:" >&2
     echo "  docker login ghcr.io" >&2
-    echo "For the open-source edition only, you can remove the login instead:" >&2
+    echo "For the free advanced agent only, you can remove the login instead:" >&2
     echo "  docker logout ghcr.io" >&2
 }
 
@@ -436,7 +436,7 @@ ensure_image() {
             echo "" >&2
             echo "Or set DATASQRL_PRO_TOKEN to the token DataSQRL gave you. Set it in the shell that starts" >&2
             echo "your coding agent, for example in ~/.zshrc." >&2
-            echo "To run the open-source edition instead, set DATASQRL_AGENT_EDITION=os." >&2
+            echo "To run the free advanced agent instead, set DATASQRL_AGENT_EDITION=os." >&2
             exit 1
         fi
     fi
@@ -454,7 +454,7 @@ ensure_image() {
             echo "" >&2
             echo "The login worked, so the token's GitHub account most likely has not been given access" >&2
             echo "to the pro edition by DataSQRL. Ask DataSQRL to grant it, or set DATASQRL_AGENT_EDITION=os" >&2
-            echo "to run the open-source edition." >&2
+            echo "to run the free advanced agent." >&2
         elif [ "$GHCR_LOGIN_SOURCE" = "stored" ]; then
             echo "" >&2
             echo "ghcr.io refused the pull for $GHCR_LOGIN_USER, the account of the login that Docker stored." >&2
@@ -462,7 +462,7 @@ ensure_image() {
             echo "edition. Log in again with a token that has the 'read:packages' scope:" >&2
             echo "  docker login ghcr.io" >&2
             echo "If that does not help, ask DataSQRL for access, or set DATASQRL_AGENT_EDITION=os to run the" >&2
-            echo "open-source edition." >&2
+            echo "free advanced agent." >&2
         fi
         exit 1
     fi

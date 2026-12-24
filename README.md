@@ -1,8 +1,8 @@
 # DataSQRL Plugin for Coding Agents
 
-**Agentic data engineering for operational data.** Real-time pipelines, data APIs, and data products on Kafka, Flink, Postgres, and Iceberg. Built by your coding agent, verified by a compiler.
+**Verifiable agentic data engineering.** Real-time pipelines, data APIs, and data products on Kafka, Flink, Postgres, and Iceberg. Built by your coding agent, verified by a compiler.
 
-[DataSQRL](https://datasqrl.com) is an open-source harness for agentic data engineering on operational data: agents build real-time pipelines, data APIs, and data products; a compiler verifies them.
+[DataSQRL](https://datasqrl.com) is an open-source harness for verifiable agentic data engineering: agents build real-time pipelines, data APIs, and data products; a compiler verifies them.
 
 The DataSQRL plugin installs that harness into **Claude Code**, **Codex**, **Cursor** and the **GitHub Copilot CLI**, and runs the Dockerized **DataSQRL agent** from there. For other GitHub Copilot clients, an installer copies the skills into your repository.
 
@@ -21,7 +21,7 @@ It is not the fit when the work is dbt models on a schedule inside Snowflake, Bi
 
 ## What it does
 
-You describe what you want in plain English. Your agent turns that into a proper requirements document, hands it to the containerized DataSQRL agent to plan, waits for you to review the plan, then runs the autonomous implement → compile → test → verify → refine loop.
+You describe what you want in plain English. Your agent turns that into a proper requirements document, hands it to the containerized DataSQRL agent to plan, and waits for you to review the plan. Then the DataSQRL agent implements the plan you approved. It works on its own: it compiles the project, runs the tests, and has separate verifiers review the result.
 
 The output feeds live applications, customers, and AI agents, so the DataSQRL agent verifies it before it is deployed. A wrong operational pipeline has already served bad data by the time someone notices, and a rerun does not undo that.
 
@@ -34,7 +34,7 @@ Your agent never writes SQRL itself — the container has the compiler, the Data
 | `start` | `/datasqrl:start` | The workflow. Usually loads by itself when you describe pipeline work. |
 | `requirements` | `/datasqrl:requirements` | Gathers and writes `adr/requirements_<ts>.md`. |
 | `plan` | `/datasqrl:plan` | Planning run → reviewable, checkbox-tracked `adr/plan_<ts>.md`. |
-| `implement` | `/datasqrl:implement` | The full autonomous loop over an approved plan. |
+| `implement` | `/datasqrl:implement` | Implements the plan you approved. The agent works on its own: it compiles, tests, and has separate verifiers review the result. |
 | `patch` | `/datasqrl:patch` | A small change to an existing project: no planning, no judges, but it still runs and fixes the tests. |
 | `resolve-issue` | `/datasqrl:resolve-issue` | Resolves a GitHub issue, such as one the DataSQRL Cloud assistant filed: runs the agent from the project's directory in the lane the fix needs, then gives you the commit message that closes the issue. |
 | `progress` | `/datasqrl:progress` | Everything about the current run: is it still going, what its progress output means, whether it is stuck; stops it on request. |
@@ -73,16 +73,17 @@ An implementation run takes 30–60+ minutes, far longer than a coding agent may
 
 ## Requirements
 
-The plugin runs one of two DataSQRL agents. Each one is a Docker image, and each one is an edition of the plugin:
+There are three DataSQRL agents, and each one is a Docker image. The plugin runs the advanced agent or the pro agent:
 
-| Agent | Edition | What it is | Image |
+| Agent | License | What it is | Image |
 | --- | --- | --- | --- |
-| advanced agent | open-source edition | Open source. A coding agent inside the DataSQRL harness, with the verifiers, judges, and implementation loops that implement, compile, test, verify, and refine a pipeline until it passes. | `ghcr.io/datasqrl/adv-agent` |
-| pro agent | pro edition | The commercial offering, which is not open source: the advanced agent plus enterprise features. DataSQRL decides who can pull it. | `ghcr.io/datasqrl/pro-agent` |
+| core agent | Open source | A coding agent with the DataSQRL CLI, instructions, and skills. It is a blueprint that you can [extend into your own agent](https://github.com/DataSQRL/sqrl/tree/main/agent). It runs on its own, without the plugin. | `datasqrl/core-agent` |
+| advanced agent | Free to use | Extends the core agent with planning, and with verifiers that review the result after the tests pass. | `ghcr.io/datasqrl/adv-agent` |
+| pro agent | Commercial | Extends the advanced agent with enterprise features. DataSQRL decides who can pull it. | `ghcr.io/datasqrl/pro-agent` |
 
 The plugin runs the advanced agent by default, and the pro agent when you have pro access.
 
-- **Docker**, running locally. The agent image is fetched and tagged automatically on first use, with no manual `docker pull` or `docker tag`. It is the open-source edition (the advanced agent), which anyone can pull. Every pro pull needs a ghcr.io login from a GitHub account with pro access. There are two ways to give it:
+- **Docker**, running locally. The agent image is fetched and tagged automatically on first use, with no manual `docker pull` or `docker tag`. It is the advanced agent, which is free to use and which anyone can pull. Every pro pull needs a ghcr.io login from a GitHub account with pro access. There are two ways to give it:
   - **Your own GitHub account.** If DataSQRL has given your account access to the pro edition, run `docker login ghcr.io` once with a personal access token (classic) that has the `read:packages` scope. The launcher uses the login that Docker stored. For the first pull, select pro with `DATASQRL_AGENT_EDITION=pro datasqrl-agent.sh --pull-image`. After that, the local pro image selects pro on every run.
   - **A token from DataSQRL.** Set `DATASQRL_PRO_TOKEN` in the shell that starts your coding agent to the token DataSQRL gave you. The launcher then logs in and pulls pro. The token wins over a stored login. Set it in your shell profile, such as `~/.zshrc`, not in the chat with your coding agent.
 - **Signed images.** After each pull, the launcher checks that DataSQRL's release workflow signed the image. It runs only an image that it checked on your machine, and it deletes an image without a valid signature. After a network error, it keeps the image, so the next try needs no new download. The check runs the `cosign` tool in Docker, so you install nothing. The launcher pulls the `cosign` image, about 60MB, before the first agent image. It needs network access to Sigstore (`sigstore.dev`) and to `ghcr.io`.
