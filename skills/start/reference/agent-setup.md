@@ -6,19 +6,19 @@ Every command below runs `datasqrl-agent.sh`, the script that starts the agent's
 
 ## Edition: which image runs
 
-The DataSQRL agent ships as two images, one for each edition:
+The plugin runs one of two DataSQRL agents. Each one is an image, and `DATASQRL_AGENT_EDITION` names it by its edition:
 
-- The open-source edition is the **advanced agent**, image `ghcr.io/datasqrl/adv-agent`. It is open source and public, and anyone can pull it.
-- The pro edition is the **pro agent**, image `ghcr.io/datasqrl/pro-agent`. It is the commercial offering: the advanced agent plus enterprise features. It is not open source. The image is private, and DataSQRL decides who can pull it.
+- Edition `os` is the **advanced agent**, image `ghcr.io/datasqrl/adv-agent`. It extends the core agent with planning, and with verifiers that review the result after the tests pass. It is free to use. The agent as a whole is not open source, but it includes open-source parts, such as the shared skills from the `sqrl` repository. The image is public, and anyone can pull it.
+- Edition `pro` is the **pro agent**, image `ghcr.io/datasqrl/pro-agent`. It is commercial, and it extends the advanced agent with enterprise features. The image is private, and DataSQRL decides who can pull it.
 
-When the user asks which agent is open source, the answer is the advanced agent only.
+When the user asks which agent is open source, the answer is the **core agent** only, image `datasqrl/core-agent`. It is a blueprint that the user can [extend into their own agent](https://github.com/DataSQRL/sqrl/tree/main/agent), and it runs on its own, without this plugin. The edition name `os` is only a setting value: call that agent the advanced agent when you talk to the user.
 
 `datasqrl-agent.sh` picks the edition by the first rule that matches:
 
 1. `DATASQRL_AGENT_EDITION=os` or `DATASQRL_AGENT_EDITION=pro`.
 2. Pro, when `DATASQRL_PRO_TOKEN` is set.
 3. Pro, when the pro image is already on this machine.
-4. The open-source edition.
+4. The advanced agent (`os`).
 
 `bash "$CODEAGENT" --image-exists` names the edition it selected and says whether that image is here. `bash "$CODEAGENT" --pull-image` downloads it, about 3GB the first time, or updates it to the newest build.
 
@@ -26,7 +26,7 @@ What each edition needs before its first pull:
 
 | Edition | Requirement | Pull command |
 |---|---|---|
-| open-source | nothing | `DATASQRL_AGENT_EDITION=os bash "$CODEAGENT" --pull-image` |
+| `os`, the advanced agent | nothing | `DATASQRL_AGENT_EDITION=os bash "$CODEAGENT" --pull-image` |
 | pro, with the user's own GitHub account that DataSQRL gave access to | the user runs `docker login ghcr.io` in their own terminal with that account and a classic `read:packages` token. A user who already did this needs nothing more | `DATASQRL_AGENT_EDITION=pro bash "$CODEAGENT" --pull-image` |
 | pro, with the token DataSQRL gave the user | the user sets `DATASQRL_PRO_TOKEN` in their shell profile and restarts their coding agent | `bash "$CODEAGENT" --pull-image` |
 
